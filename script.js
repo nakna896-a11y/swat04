@@ -171,6 +171,9 @@ class Player {
     this.locomotion = 'idle';
     this.posture = 'stand'; // stand | sit | lie
     this.blinkT = 2;
+    this.legIn = -0.3;        // подведение ног к центру (рад)
+    this.foreIn = -0.5;       // подведение предплечий (рад)
+    this.armIn = 0.72;      // насколько прижимать руки к телу (рад)
     this.time = 0;
     this.morph = {};
   }
@@ -238,10 +241,10 @@ class Player {
         useProc = true;
         T.swing = run ? 0.85 : 0.42;
         T.knee = run ? 1.25 : 0.55;
-        T.armSwing = run ? 0.75 : 0.32;
-        T.elbow = run ? 1.3 : 0.25;
+        T.armSwing = run ? 0.7 : 0.3;
+        T.elbow = run ? 1.25 : 0.22;
         T.lean = run ? 0.16 : 0.03;
-        T.twist = run ? 0.28 : 0.12;
+        T.twist = run ? 0.2 : 0.05;
         T.bob = run ? 0.05 : 0.022;
         const half = run ? 1.25 : 0.72; // длина шага
         this.phase += (speed / half) * Math.PI * dt;
@@ -269,6 +272,7 @@ class Player {
   applyProcedural() {
     const P = this.pose;
     const w = this.procW;
+    if (this.debugPhase !== undefined) this.phase = this.debugPhase;
     const phase = this.phase;
     const sitK = P.sit;
 
@@ -292,21 +296,25 @@ class Player {
       const thigh = swingFwd + 1.5 * sitK;
       const shin = (swingFwd - bend) * (1 - sitK) + 0.02 * sitK;
       const foot = (-swingFwd * 0.35 + bend * 0.25) * (1 - sitK);
-      const spread = sitK * (side === 'Left' ? -0.06 : 0.06);
+      const sg = side === 'Left' ? 1 : -1;
+      const spread = sitK * -0.06 * sg + sg * this.legIn * (1 - sitK);
       D[side + 'UpLeg'] = limb(thigh, 0, spread);
       D[side + 'Leg'] = limb(shin);
       D[side + 'Foot'] = limb(foot);
     }
 
     // Руки (противофаза с ногами)
+    // Модель в А-позе: руки в покое отведены от тела, поэтому прижимаем их (inward)
     for (const [side, ph, sign] of [['Left', phase + Math.PI, 1], ['Right', phase, -1]]) {
       const sw = Math.sin(ph);
       const armFwd = sw * P.armSwing + P.armsFwd * 0.55;
-      const elbow = P.elbow + (Math.max(0, sw) * 0.25 * P.armSwing) + P.armsFwd * 0.75;
-      const inward = -sign * (0.42 - P.armsFwd * 0.15); // прижимаем руки ближе к телу (А-поза → расслабленная)
+      // локоть сгибается сильнее, когда рука идёт вперёд
+      const elbow = P.elbow * (0.55 + 0.45 * Math.max(0, sw)) + P.armsFwd * 0.75;
+      const inward = -sign * (this.armIn - P.armsFwd * 0.12 - P.elbow * 0.04);
       D[side + 'Arm'] = limb(armFwd, 0, inward);
-      D[side + 'ForeArm'] = limb(armFwd + elbow, 0, 0);
-      D[side + 'Hand'] = limb(armFwd + elbow * 0.9, 0, 0);
+      D[side + 'ForeArm'] = limb(armFwd + elbow, 0, sign * this.foreIn);
+      D[side + 'Hand'] = limb(armFwd + elbow * 0.8, 0, 0);
+      D[side + 'Shoulder'] = limb(0, 0, sign * 0.05);
     }
 
     // Корпус
