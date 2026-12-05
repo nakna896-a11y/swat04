@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Жизнь — симулятор человека</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Three.js подключается с CDN, ничего устанавливать не нужно -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- ЗАГРУЗКА -->
+  <div id="loading" class="screen">
+    <div class="loading-box">
+      <div class="logo">ЖИЗНЬ</div>
+      <div class="loading-text" id="loading-text">Загрузка персонажа…</div>
+      <div class="bar"><div class="bar-fill" id="loading-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- ВЫБОР ПЕРСОНАЖА -->
+  <div id="menu" class="screen hidden">
+    <div class="menu-panel">
+      <div class="logo">ЖИЗНЬ</div>
+      <div class="subtitle">Симулятор человека</div>
+
+      <label class="field">
+        <span>Имя персонажа</span>
+        <input id="name-input" type="text" maxlength="16" placeholder="Например, Алиса" autocomplete="off">
+      </label>
+
+      <div class="field-title">Выбери, за кого играть</div>
+      <div class="cards">
+        <button class="card selected" id="card-female" data-gender="female">
+          <div class="card-icon">♀</div>
+          <div class="card-name">Женщина</div>
+        </button>
+        <button class="card disabled" id="card-male" data-gender="male" disabled>
+          <div class="card-icon">♂</div>
+          <div class="card-name">Мужчина</div>
+          <div class="badge">Скоро</div>
+        </button>
+      </div>
+
+      <button class="btn-primary" id="start-btn">Начать игру</button>
+      <div class="menu-hint">Управление: WASD — ходьба, Shift — бег, мышь — камера, E — действие</div>
+    </div>
+  </div>
+
+  <!-- ИГРОВОЙ ИНТЕРФЕЙС -->
+  <div id="hud" class="hidden">
+    <div class="hud-top-left">
+      <div class="hud-name" id="hud-name">—</div>
+      <div class="hud-time" id="hud-time">День 1 · 08:00</div>
+    </div>
+    <div class="hud-top-right">
+      <div class="hud-money">💵 <span id="hud-money">0</span></div>
+    </div>
+
+    <div class="needs" id="needs">
+      <div class="need" data-need="hunger"><span class="need-ico">🍽️</span><div class="need-bar"><div class="need-fill"></div></div></div>
+      <div class="need" data-need="energy"><span class="need-ico">⚡</span><div class="need-bar"><div class="need-fill"></div></div></div>
+      <div class="need" data-need="hygiene"><span class="need-ico">🚿</span><div class="need-bar"><div class="need-fill"></div></div></div>
+      <div class="need" data-need="mood"><span class="need-ico">😊</span><div class="need-bar"><div class="need-fill"></div></div></div>
+    </div>
+
+    <div class="prompt hidden" id="prompt"><kbd>E</kbd><span id="prompt-text"></span></div>
+
+    <div class="activity hidden" id="activity">
+      <div class="activity-title" id="activity-title"></div>
+      <div class="bar"><div class="bar-fill" id="activity-fill"></div></div>
+      <div class="activity-hint" id="activity-hint"></div>
+    </div>
+
+    <div class="controls">
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ходьба</div>
+      <div><kbd>Shift</kbd> бег</div>
+      <div><kbd>E</kbd> действие</div>
+      <div>Мышь — камера, колесо — масштаб</div>
+    </div>
+
+    <div class="click-hint hidden" id="click-hint">Кликни по экрану, чтобы управлять камерой мышью</div>
+    <div class="toasts" id="toasts"></div>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
